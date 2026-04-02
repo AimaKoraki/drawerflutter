@@ -1,187 +1,103 @@
 import 'package:flutter/material.dart';
 
-void main() => runApp(const MyApp());
+// Entry point of the application
+void main() => runApp(const MaterialApp(
+      home: NewsApp(),
+      debugShowCheckedModeBanner: false, // Removes the "debug" banner from the top right
+    ));
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+// NewsApp is a StatefulWidget because the displayed content changes based on user interaction
+class NewsApp extends StatefulWidget {
+  const NewsApp({super.key});
 
-  // title of the app
-  static const appTitle = 'News Reader App';
+  @override
+  State<NewsApp> createState() => _NewsAppState();
+}
+
+class _NewsAppState extends State<NewsApp> {
+  // _index keeps track of which news article is currently selected
+  int _index = 0;
+
+  // List of news articles, each represented as a Map with category, title, image URL, and description
+  final List<Map<String, String>> _news = [
+    {
+      'cat': 'General',
+      'title': 'Climate News',
+      'img': 'https://picsum.photos/id/10/400/250',
+      'desc': 'Global summits discuss new carbon targets.'
+    },
+    {
+      'cat': 'Tech',
+      'title': 'AI Advances',
+      'img': 'https://picsum.photos/id/0/400/250',
+      'desc': 'New AI models are changing software development.'
+    },
+    {
+      'cat': 'Sports',
+      'title': 'Final Scores',
+      'img': 'https://picsum.photos/id/73/400/250',
+      'desc': 'The underdogs won the championship last night.'
+    },
+    {
+      'cat': 'Health',
+      'title': 'Wellness Tips',
+      'img': 'https://picsum.photos/id/20/400/250',
+      'desc': 'Daily exercise significantly improves mental health.'
+    },
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: appTitle,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
+    // Get the article data based on the current index
+    final article = _news[_index];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('News Reader'),
+        backgroundColor: Colors.blueAccent,
       ),
-      home: const MyHomePage(title: appTitle),
-    );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  // List of news articles
-  int _selectedIndex = 0;
-
-  static final List<Widget> _newsPages = <Widget>[
-    // General news page
-    _buildNewsPage(
-      'Global Summit on Climate Change',
-      'https://picsum.photos/id/10/800/400',
-      'Leaders from around the world gather to discuss urgent climate actions and carbon emission targets for the next decade.',
-    ),
-    // Technology news page
-    _buildNewsPage(
-      'The Future of Artificial Intelligence',
-      'https://picsum.photos/id/0/800/400',
-      'New breakthroughs in neural networks are pushing the boundaries of what AI can achieve in healthcare and robotics.',
-    ),
-    // Sports news page
-    _buildNewsPage(
-      'Championship Finals Highlights',
-      'https://picsum.photos/id/73/800/400',
-      'A thrilling final match saw the underdogs take home the trophy in a stunning last-minute victory that surprised fans.',
-    ),
-    // Health news page
-    _buildNewsPage(
-      'Breakthrough in Medical Research',
-      'https://picsum.photos/id/20/800/400',
-      'Scientists have discovered a new treatment method that could significantly improve recovery times for chronic respiratory illnesses.',
-    ),
-  ];
-
-  // Helper function to build a news page
-  static Widget _buildNewsPage(String title, String imageUrl, String description) {
-    // Placeholder for news page content
-    return SingleChildScrollView(
-      child: Padding(
-        // Padding around the content
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      // Drawer provides the side navigation menu
+      drawer: Drawer(
+        child: ListView(
           children: [
-            // Title and image
-            Text(
-              title,
-              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            // this is the image styling
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.network(
-                imageUrl,
-                height: 450,
-                width: double.infinity, // Make the image fill the available width
-                fit: BoxFit.cover, // Fit the image to the container
-                errorBuilder: (context, error, stackTrace) => Container(
-                  height: 250,
-                  color: Colors.grey[300], // Placeholder color
-                  child: const Icon(Icons.broken_image, size: 50), // Display an error icon
-                ),
+            // Header for the drawer menu
+            const DrawerHeader(
+              child: Center(
+                child: Text('Categories', style: TextStyle(fontSize: 24)),
               ),
             ),
-            // Description
-            const SizedBox(height: 20),
-            Text(
-              description,
-              style: const TextStyle(fontSize: 18, height: 1.5),
-            ),
-            const SizedBox(height: 20),
-            const Divider(),
-            const Text(
-              'Published: October 26, 2023',
-              style: TextStyle(color: Colors.grey),
-            ),
+            // Dynamically generate navigation items for each news category
+            for (int i = 0; i < _news.length; i++)
+              ListTile(
+                title: Text(_news[i]['cat']!),
+                selected: _index == i, // Highlights the currently selected category
+                onTap: () {
+                  // Update the state with the new index and close the drawer
+                  setState(() => _index = i);
+                  Navigator.pop(context);
+                },
+              ),
           ],
         ),
       ),
-    );
-  }
-
-  // Function to handle navigation
-  void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
-
-  // Main build method
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary, // Set the background color to the primary color
-      ),
-      body: _newsPages[_selectedIndex],
-      drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
+      // Body displays the content of the selected news article
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
           children: [
-            DrawerHeader(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Icon(Icons.newspaper, color: Colors.white, size: 48),
-                  SizedBox(height: 10),
-                  Text(
-                    'News Categories',
-                    style: TextStyle(color: Colors.white, fontSize: 24),
-                  ),
-                ],
-              ),
+            // Display News Title
+            Text(
+              article['title']!,
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
-            ListTile(
-              leading: const Icon(Icons.public),
-              title: const Text('General'),
-              selected: _selectedIndex == 0,
-              onTap: () {
-                _onItemTapped(0);
-                Navigator.pop(context);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.computer),
-              title: const Text('Technology'),
-              selected: _selectedIndex == 1,
-              onTap: () {
-                _onItemTapped(1);
-                Navigator.pop(context);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.sports_soccer),
-              title: const Text('Sports'),
-              selected: _selectedIndex == 2,
-              onTap: () {
-                _onItemTapped(2);
-                Navigator.pop(context);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.health_and_safety),
-              title: const Text('Health'),
-              selected: _selectedIndex == 3,
-              onTap: () {
-                _onItemTapped(3);
-                Navigator.pop(context);
-              },
+            const SizedBox(height: 10),
+            // Display News Image from the network
+            Image.network(article['img']!),
+            const SizedBox(height: 10),
+            // Display News Description
+            Text(
+              article['desc']!,
+              style: const TextStyle(fontSize: 16),
             ),
           ],
         ),
