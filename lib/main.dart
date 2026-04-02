@@ -5,6 +5,7 @@ void main() => runApp(const MyApp());
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
+  // title of the app
   static const appTitle = 'News Reader App';
 
   @override
@@ -52,6 +53,7 @@ class _MyHomePageState extends State<MyHomePage> {
       'https://picsum.photos/id/73/800/400',
       'A thrilling final match saw the underdogs take home the trophy in a stunning last-minute victory that surprised fans.',
     ),
+    // Health news page
     _buildNewsPage(
       'Breakthrough in Medical Research',
       'https://picsum.photos/id/20/800/400',
@@ -59,32 +61,38 @@ class _MyHomePageState extends State<MyHomePage> {
     ),
   ];
 
+  // Helper function to build a news page
   static Widget _buildNewsPage(String title, String imageUrl, String description) {
+    // Placeholder for news page content
     return SingleChildScrollView(
       child: Padding(
+        // Padding around the content
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Title and image
             Text(
               title,
               style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
+            // this is the image styling
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: Image.network(
                 imageUrl,
-                height: 250,
-                width: double.infinity,
-                fit: BoxFit.cover,
+                height: 450,
+                width: double.infinity, // Make the image fill the available width
+                fit: BoxFit.cover, // Fit the image to the container
                 errorBuilder: (context, error, stackTrace) => Container(
                   height: 250,
-                  color: Colors.grey[300],
-                  child: const Icon(Icons.broken_image, size: 50),
+                  color: Colors.grey[300], // Placeholder color
+                  child: const Icon(Icons.broken_image, size: 50), // Display an error icon
                 ),
               ),
             ),
+            // Description
             const SizedBox(height: 20),
             Text(
               description,
@@ -102,18 +110,20 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
+  // Function to handle navigation
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
     });
   }
 
+  // Main build method
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary, // Set the background color to the primary color
       ),
       body: _newsPages[_selectedIndex],
       drawer: Drawer(
